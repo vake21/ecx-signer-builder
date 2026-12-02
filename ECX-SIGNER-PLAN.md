@@ -86,21 +86,19 @@ Done:
   - Partner logos off.
   - Donate becomes About (credits SeedSigner, MIT).
   - 484 tests pass.
+- [x] Drivechain deposits (app `models/drivechains.py`, `models/psbt_parser.py`,
+  `views/psbt_views.py`): treasury inputs set aside, the deposit shown as the
+  treasury's growth on a "Deposit to <sidechain>" step with the sidechain
+  address, and signing covers only the user's input. 492 tests pass.
+- [x] GitHub forks under vake21, each with `ecx` as the default branch:
+  ecx-signer-builder, ecx-signer-app, embit, ecx-signer-lvgl-screens.
+  `.gitmodules` points at them.
 - [x] Installed on the Mac: `gh`, esptool 5.7, CMake, librsvg; Python 3.12
   venv at `~/Desktop/ECX Signer/.venv`.
 
 To do:
-1. **You:** run `gh auth login` and `brew install --cask docker-desktop` (both
-   need you at the keyboard).
-2. **Me:**
-   - Fork the four repos to your account: the builder, `seedsigner`, `embit`
-     and `seedsigner-lvgl-screens`.
-   - Push the `ecx` branches and point `.gitmodules` at the forks.
-   - Retarget CI.
-3. **Drivechain deposit outputs** (`OP_DRIVECHAIN`, `b7 01 <slot> 51`). Today
-   `models/psbt_parser.py` crashes on them because `.address()` raises. Show
-   them as "Drivechain deposit → slot N (name)" and add tests with a real
-   deposit PSBT.
+1. **You:** `brew install --cask docker-desktop` (needs your password).
+2. **Me:** retarget CI to publish from your forks.
 4. **Remaining text:** the README and docs, the l10n catalogs (other languages
    still say "Bitcoin"/"btc"; English is fine), and "Bitcoin Signed Message"
    (a protocol constant, so it stays; label the screen "Sign message").
