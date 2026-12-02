@@ -93,12 +93,16 @@ Done:
 - [x] GitHub forks under vake21, each with `ecx` as the default branch:
   ecx-signer-builder, ecx-signer-app, embit, ecx-signer-lvgl-screens.
   `.gitmodules` points at them.
+- [x] **First firmware build** (2026-12-02), for WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43
+  (chip rev v3.x). Takes ~48 min under Rosetta. Flash-ready in
+  `dist/WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43/` (English only). Build with:
+  `SS_APP_DIR=$PWD/deps/seedsigner SS_EMBIT_DIR=$PWD/deps/embit make docker-build-all BOARD=WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43 && make dist BOARD=...`
+  (use the `.venv` python). Flash: `cd dist/<BOARD> && esptool --chip esp32p4 write_flash @flash_args`.
 - [x] Installed on the Mac: `gh`, esptool 5.7, CMake, librsvg; Python 3.12
-  venv at `~/Desktop/ECX Signer/.venv`.
+  venv at `~/Desktop/ECX Signer/.venv`; Docker Desktop.
 
 To do:
-1. **You:** `brew install --cask docker-desktop` (needs your password).
-2. **Me:** retarget CI to publish from your forks.
+1. **Me:** retarget CI to publish from your forks.
 4. **Remaining text:** the README and docs, the l10n catalogs (other languages
    still say "Bitcoin"/"btc"; English is fine), and "Bitcoin Signed Message"
    (a protocol constant, so it stays; label the screen "Sign message").

@@ -4,7 +4,13 @@
 # it moves in step with ESP_IDF_REF in the Dockerfile. Override IMAGE to use another tag.
 IMAGE ?= ghcr.io/kdmukai-bot/seedsigner-micropython-builder-base:idf-v5.5.5
 
+# The base image is published for linux/amd64 only. Ask for that platform
+# explicitly so Apple-silicon hosts run it under emulation (Rosetta) instead of
+# failing with "no matching manifest for linux/arm64".
+DOCKER_PLATFORM ?= linux/amd64
+
 DOCKER_RUN = docker run --rm \
+	--platform $(DOCKER_PLATFORM) \
 	--user $(shell id -u):$(shell id -g) \
 	-e HOME=/tmp/home \
 	$(if $(BOARD),-e BOARD=$(BOARD)) \
@@ -12,13 +18,13 @@ DOCKER_RUN = docker run --rm \
 	$(if $(MP_ALLOW_DIRTY),-e MP_ALLOW_DIRTY=$(MP_ALLOW_DIRTY)) \
 	$(if $(PROFILE),-e PROFILE=$(PROFILE)) \
 	$(if $(MP_DISABLE_NETWORK),-e MP_DISABLE_NETWORK=$(MP_DISABLE_NETWORK)) \
-	-v $(PWD):/workspace/seedsigner-micropython-builder \
+	-v "$(CURDIR)":/workspace/seedsigner-micropython-builder \
 	--tmpfs /tmp/home:uid=$(shell id -u),gid=$(shell id -g) \
-	-v $(HOME)/.cache:/tmp/home/.cache \
+	-v "$(HOME)/.cache":/tmp/home/.cache \
 	-w /workspace/seedsigner-micropython-builder
 
 docker-shell:
-	@mkdir -p $(HOME)/.cache
+	@mkdir -p "$(HOME)/.cache"
 	$(DOCKER_RUN) -it $(IMAGE) bash
 
 # Host-side: stage the SeedSigner app + embit into frozen_app/ for the frozen
@@ -33,7 +39,7 @@ stage-app:
 # One-liner: setup + firmware build + screenshot build inside Docker.
 # Depends on stage-app so `make docker-build-all` auto-stages the frozen app tree.
 docker-build-all: stage-app
-	@mkdir -p $(HOME)/.cache
+	@mkdir -p "$(HOME)/.cache"
 	$(DOCKER_RUN) -t $(IMAGE) bash -lc './scripts/docker_build_all.sh'
 
 # Package flash-ready binaries into dist/<BOARD>/ for easy flashing.
@@ -79,7 +85,9 @@ dist:
 	else \
 		echo "[dist] BAKE_LAUNCHER=0 -> firmware-only dist (no /main.py; boots to REPL)"; \
 	fi
-	@CHIP=$$(case "$(BOARD)" in *ESP32_P4*) echo esp32p4;; *) echo esp32s3;; esac); \
+	@# Chip chosen in make (not a shell case inside $$( ): macOS /bin/sh, bash 3.2,
+	@# can't parse ";;" there).
+	@CHIP=$(if $(findstring ESP32_P4,$(BOARD)),esp32p4,esp32s3); \
 	echo ""; \
 	echo "Flash with:"; \
 	echo "  cd $(DIST_DIR) && python -m esptool --chip $$CHIP write_flash @flash_args"
