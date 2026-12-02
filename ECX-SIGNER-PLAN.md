@@ -49,8 +49,7 @@ Checked against the ECX node source (ecash-com/bitcoin, tag
    while Bitcoin treats it as a lock ~500M blocks away, so it is never valid
    there. Without the marker, the same signed transaction is valid on BOTH
    chains. The signature covers the lock time, so a stock signer signs either
-   way. The signer just can't tell which chain a transaction is for. That's
-   the main safety gap to close.
+   way. Decision: ECX Signer doesn't check this (see Decisions).
 2. **CLTV can't be combined with the marker.** ECX fails height-based
    `OP_CHECKLOCKTIMEVERIFY` when the marker is set (matters for multisig with
    timelocks, HTLCs, vaults).
@@ -63,85 +62,55 @@ Checked against the ECX node source (ecash-com/bitcoin, tag
 5. **Testnets** use `tb`/`bcrt` like Bitcoin's. Only the P2P magic bytes differ,
    which a signer never sees.
 
-## You (things only you can do)
+## Decisions (from the user, 2026-12-02)
 
-1. **Create the GitHub forks** (or install the `gh` CLI and I'll do it). Fork
-   these three into your account:
-   - https://github.com/kdmukai/seedsigner-micropython-builder (rename it
-     `ecx-signer-builder` if you like)
-   - https://github.com/kdmukAI-bot/seedsigner
-   - https://github.com/kdmukAI-bot/embit
+- **Name:** ECX Signer. All branding uses the official eCash logo.
+- **ECX only.** It is not for Bitcoin. Networks are ECX Mainnet / Testnet /
+  Regtest.
+- **No replay-protection checks.** Splitting coins before using the device is
+  the user's responsibility, so the signer doesn't inspect or warn about the
+  lock-time marker.
+- Hardware: the user is buying an ESP32-P4 board.
 
-   Then tell me your GitHub username. I'll add them as `origin`, push the `ecx`
-   branches, and point `.gitmodules` at your forks.
-2. **Check licensing before publishing.** The SeedSigner app and embit are MIT
-   (keep their copyright notices). The **builder, the LVGL screens and
-   esp-board-common have no license file**, which by default means no right to
-   redistribute modified copies. Ask Keith Mukai (kdmukai) before making your
-   fork public, or keep it private for now. Also, don't call the product
-   "SeedSigner": it's the project's name.
-3. **Buy a board.** The release target is the **Waveshare ESP32-P4-WIFI6-Touch-
-   LCD-4.3** (~$43, 480×800 screen, camera included). Check its chip revision
-   when it arrives (the README's step 4); v3.x is the default build.
-4. **Install Docker Desktop** (the firmware only builds inside Docker) and
-   **esptool ≥ 5.3** (`pip install esptool`) to flash.
-5. **Decide:**
-   - **ECX-only, or ECX and Bitcoin?** Same seed, same addresses, so one device
-     could sign both. Recommendation: ECX-only by default, with the replay
-     check making the chain explicit.
-   - **What to do with an unprotected transaction:** refuse, or warn and allow?
-     Recommendation: a full-screen warning that it's also valid on Bitcoin,
-     with an explicit "sign anyway".
-   - Unit labels: "ECX" and "sats"?
+## Status
 
-## Me (code changes), in order
+Done:
+- [x] Rebranded the screens (`deps/seedsigner-lvgl-screens`, branch `ecx`):
+  - ECX Signer wordmark on the splash and screensaver.
+  - The eCash logo in the loading spinner.
+  - The eCash coin, network-tinted, beside every amount.
+  - eCash-gold accent `#E8A84A`.
+  - Checked with the screenshot generator.
+- [x] Made the app ECX-only (`deps/seedsigner`, branch `ecx`):
+  - ECX network names and ecx/tEcx units.
+  - Partner logos off.
+  - Donate becomes About (credits SeedSigner, MIT).
+  - 484 tests pass.
+- [x] Installed on the Mac: `gh`, esptool 5.7, CMake, librsvg; Python 3.12
+  venv at `~/Desktop/ECX Signer/.venv`.
 
-### 1. Replay-protection check (the key ECX feature)
-- `deps/seedsigner/src/seedsigner/models/psbt_parser.py`:
-  - read the lock time: `psbt.tx.locktime` for v0; for v2, the fallback or
-    required lock time.
-  - read each input's sequence.
-  - classify the transaction as **ECX-only** (marker plus a non-final sequence),
-    **valid on both chains** (no marker), or **marker but all sequences final**
-    (a broken marker: still valid on Bitcoin).
-- `views/psbt_views.py`: add a review step that shows the result. Use a green
-  "ECX only" badge or the warning flow above. Also flag CLTV-locked inputs when
-  the marker is present.
-- Tests with ECX PSBT fixtures (v0 and v2, marked and unmarked), generated from
-  our ECX node.
-
-### 2. Drivechain deposit outputs
-- `psbt_parser._parse_outputs`: detect `OP_DRIVECHAIN` (`0xb7`) outputs before
-  calling `.address()`. Show them as "Drivechain deposit → slot N (name)",
-  using the slot names we already keep in eCash Meter.
-- The device signs only its own inputs; the treasury input needs no signature.
-- Test with a real deposit PSBT.
-
-### 3. Labels and branding
-- Unit names: `models/settings_definition.py` (`ALL_BTC_DENOMINATIONS`, the
-  "Bitcoin network" setting) and `gui/lvgl_config.py` (the "BTC" abbreviation).
-- The amount icon and network colour in the C screens:
-  `deps/seedsigner-lvgl-screens/components/seedsigner/gui_constants.cpp` (BTC
-  logo), `screen_helpers.cpp` (orange mainnet colour), `components.h`
-  (`BtcAmount`).
-- The app name, the About and donation text (`views/settings_views.py`), and
-  the boot or splash screen.
-
-### 4. Scanning and other checks
-- `models/decode_qr.py`: address prefixes are unchanged, but check which URI
-  scheme ECX wallets put in QR codes (`bitcoin:` or something new) and accept
-  both.
-- Message signing (`helpers/embit_utils.py`): the prefix is identical, so a
-  signed message doesn't say which chain it's for. Label it on screen.
-- PSBT v2 end to end: sign a v2 PSBT from the ECX node. Bitcoin Core's
-  `psbt_version` option is the fallback to v0.
-
-### 5. Builder and release
-- Point `.gitmodules` at your forks. Retarget CI (`.github/`, `.gitlab-ci.yml`,
-  Forgejo) to publish under your account.
-- Rewrite the README for ECX Signer and keep the "test only" warnings.
-- Build for the Waveshare P4 4.3; flash; run the test flow from the README
-  (load a SeedQR, sign a PSBT, verify an address) with ECX test data.
+To do:
+1. **You:** run `gh auth login` and `brew install --cask docker-desktop` (both
+   need you at the keyboard).
+2. **Me:**
+   - Fork the four repos to your account: the builder, `seedsigner`, `embit`
+     and `seedsigner-lvgl-screens`.
+   - Push the `ecx` branches and point `.gitmodules` at the forks.
+   - Retarget CI.
+3. **Drivechain deposit outputs** (`OP_DRIVECHAIN`, `b7 01 <slot> 51`). Today
+   `models/psbt_parser.py` crashes on them because `.address()` raises. Show
+   them as "Drivechain deposit → slot N (name)" and add tests with a real
+   deposit PSBT.
+4. **Remaining text:** the README and docs, the l10n catalogs (other languages
+   still say "Bitcoin"/"btc"; English is fine), and "Bitcoin Signed Message"
+   (a protocol constant, so it stays; label the screen "Sign message").
+5. **Version:** tag ECX Signer releases (e.g. `v0.1.0`) in the app repo. The
+   firmware takes its version from the app's git tags (`tools/_version_bake.py`),
+   so today it shows SeedSigner's v0.8.7.
+6. **PSBT v2 end to end:** sign a PSBT from the ECX node; Bitcoin Core's
+   `psbt_version` option is the fallback to v0.
+7. **Build:** `make docker-build-all BOARD=WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43`,
+   flash with `esptool`, and run the test flow from the README.
 
 ## Testing without hardware
 
