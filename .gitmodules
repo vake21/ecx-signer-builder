@@ -6,7 +6,7 @@
 	url = https://github.com/kdmukAI-bot/esp-board-common.git
 [submodule "deps/seedsigner-lvgl-screens"]
 	path = deps/seedsigner-lvgl-screens
-	url = https://github.com/kdmukAI-bot/seedsigner-lvgl-screens.git
+	url = https://github.com/vake21/ecx-signer-lvgl-screens.git
 [submodule "deps/cUR"]
 	path = deps/cUR
 	url = https://github.com/kdmukAI-bot/cUR.git
@@ -15,9 +15,9 @@
 	url = https://github.com/kdmukAI-bot/esp-secp256k1.git
 [submodule "deps/seedsigner"]
 	path = deps/seedsigner
-	url = https://github.com/kdmukAI-bot/seedsigner.git
-	branch = integration/lvgl-mpy
+	url = https://github.com/vake21/ecx-signer-app.git
+	branch = ecx
 [submodule "deps/embit"]
 	path = deps/embit
-	url = https://github.com/kdmukAI-bot/embit.git
-	branch = perf/psbt-parse-speedups-v0.8.0
+	url = https://github.com/vake21/embit.git
+	branch = ecx
