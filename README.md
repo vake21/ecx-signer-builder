@@ -1,8 +1,46 @@
-# seedsigner-micropython-builder
+# ECX Signer — firmware builder
 
-Build orchestration repo for SeedSigner MicroPython firmware without maintaining long-lived forks.
+ECX Signer is an air-gapped signing device for **eCash (ECX)**, the Bitcoin hard fork with
+BIP 300/301 drivechains. It runs on inexpensive ESP32-P4 touchscreen boards with a camera:
+transactions go in and out by QR code, and the device never connects to a network.
 
-**Just want to put SeedSigner on a board?** Go to [Flash a prebuilt image](#flash-a-prebuilt-image).
+It signs ECX transactions only. ECX keeps Bitcoin's key, address and transaction formats, so it
+uses the same seeds, `bc1…` addresses and PSBTs; on top of that it shows drivechain deposits
+("Deposit to Thunder") and carries ECX naming and the eCash logo throughout.
+
+This repository builds the firmware. The other ECX Signer repositories:
+
+| Repository | What it holds |
+|---|---|
+| [vake21/ecx-signer-builder](https://github.com/vake21/ecx-signer-builder) (this one) | Build scripts, board support and drivers; produces the flashable firmware |
+| [vake21/ecx-signer-app](https://github.com/vake21/ecx-signer-app) | The Python app: menus, seeds, transaction review and signing |
+| [vake21/ecx-signer-lvgl-screens](https://github.com/vake21/ecx-signer-lvgl-screens) | The screens, drawn in C with LVGL |
+| [vake21/embit](https://github.com/vake21/embit) | The embit Bitcoin library (keys, addresses, PSBTs), used unchanged |
+
+The working to-do list and design notes are in [ECX-SIGNER-PLAN.md](ECX-SIGNER-PLAN.md).
+
+**Just want to put ECX Signer on a board?** Go to [Flash a prebuilt image](#flash-a-prebuilt-image).
+
+> **Test firmware only.** ECX Signer is early, experimental software built on an alpha port.
+> Use a throwaway seed and small amounts until it has been tested much further.
+
+### Credits and licences
+
+ECX Signer is a fork of [**SeedSigner**](https://seedsigner.com) and of Keith Mukai's ESP32
+port of it, [kdmukai/seedsigner-micropython-builder](https://github.com/kdmukai/seedsigner-micropython-builder),
+whose screens, board support and build system this repository is built on. Every component
+keeps its own copyright and licence: see **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)**
+and the full texts in [`licenses/`](licenses/), which `make dist` also places next to every
+firmware image. Note that the upstream builder, screens and board-support repositories have
+no published licence; see the notices file for what that means.
+
+ECX Signer is independent and **not affiliated with or endorsed by** SeedSigner, Keith Mukai,
+or eCash.com. The eCash logo is used, under its GPL-2.0 licence, to identify the network.
+
+---
+
+The rest of this document is the builder's technical guide, inherited from upstream and
+updated for ECX Signer.
 
 ## Supported hardware
 
@@ -26,7 +64,7 @@ and the older v1.x chips cannot run the same firmware image. See
 
 ## Flash a prebuilt image
 
-Put SeedSigner on a board from your own laptop (macOS, Linux, or Windows). No build tools are
+Put ECX Signer on a board from your own laptop (macOS, Linux, or Windows). No build tools are
 needed, just Python and esptool. These steps use the Waveshare 4.3″; the other boards work the
 same way with their own download.
 
@@ -64,16 +102,11 @@ On Windows, type `py -m esptool` wherever these steps say `esptool`, and `py` wh
 
 ### 2. Download the firmware
 
-1. Open the [Releases page](https://github.com/kdmukai/seedsigner-micropython-builder/releases).
-   Under the newest release's **Assets**, download `flashable-dist-waveshare-esp32-p4-43.zip`.
-   No GitHub account is needed. It is built for ESP32-P4 chip revision v3.x, which is what
-   current boards have; step 4 confirms yours.
-2. Unzip it into its own folder. (Your browser may have unzipped it into `Downloads` already.)
-
-For a build newer than the latest release, signed-in GitHub users can download the same artifact
-from the
-[latest successful build on `main`](https://github.com/kdmukai/seedsigner-micropython-builder/actions/workflows/build-firmware.yml?query=branch%3Amain+is%3Asuccess)
-under **Artifacts**.
+ECX Signer has no published release yet. Until it does, build the firmware yourself (see
+[Building on macOS](#building-on-macos-apple-silicon) below); `make dist` puts the flashable
+files in `dist/<BOARD>/`. Releases will appear on the
+[Releases page](https://github.com/vake21/ecx-signer-builder/releases). Builds are for ESP32-P4
+chip revision v3.x, which is what current boards have; step 4 confirms yours.
 
 ### 3. Find your board's serial port
 
@@ -134,12 +167,12 @@ py -m esptool --chip esp32p4 -p COM5 write-flash "@flash_args"
 ```
 
 The write takes about 4 minutes. Three `Deprecated` warnings at the start are harmless. When it
-finishes, the board resets and boots into SeedSigner.
+finishes, the board resets and boots into ECX Signer.
 
 ### 6. Try it with test data
 
 [testqrs.com](https://testqrs.com) has step-by-step SeedSigner scenarios built from fake data and
-public demo keys. Open it on your laptop and point the board's camera at the QR codes on your
+public demo keys. They work with ECX Signer too, because ECX uses Bitcoin's formats. Open it on your laptop and point the board's camera at the QR codes on your
 screen:
 
 - **Load a seed:** scan a SeedQR (Seeds › Load a seed › Scan).
@@ -170,8 +203,8 @@ Its keys are public, so use only its test data with this firmware, never a real 
 ## Cloning and submodule setup
 
 ```bash
-git clone https://github.com/kdmukAI-bot/seedsigner-micropython-builder.git
-cd seedsigner-micropython-builder
+git clone https://github.com/vake21/ecx-signer-builder.git
+cd ecx-signer-builder
 
 # Build-critical submodules, recursively (seedsigner-lvgl-screens pulls LVGL,
 # micropython pulls micropython-lib):
@@ -232,12 +265,13 @@ not the mutated tree, is the source of truth.
 
 ### `deps/seedsigner` + `deps/embit`: frozen-app sources (branch-tracked submodules)
 
-The SeedSigner app and `embit` are frozen into the firmware, so they are tracked as submodules
+The ECX Signer app (forked from SeedSigner) and `embit` are frozen into the firmware, so they are tracked as submodules
 to give the build a deterministic, CI-clonable source:
 
-- `deps/seedsigner` → `kdmukAI-bot/seedsigner`, tracking `integration/lvgl-mpy`.
-- `deps/embit` → `kdmukAI-bot/embit`, tracking `perf/psbt-parse-speedups-v0.8.0` (embit v0.8.0,
-  the version the app's `requirements.txt` pins, plus a BIP32 derivation-hot-path perf commit).
+- `deps/seedsigner` → `vake21/ecx-signer-app`, tracking `ecx` (forked from
+  `kdmukAI-bot/seedsigner` `integration/lvgl-mpy`).
+- `deps/embit` → `vake21/embit`, tracking `ecx` (forked from `kdmukAI-bot/embit`
+  `perf/psbt-parse-speedups-v0.8.0`: embit v0.8.0 plus a BIP32 derivation-hot-path perf commit).
 
 Both carry a `branch =` in `.gitmodules`, so the pin follows a branch tip rather than a frozen
 commit. Advance a pin to its current tip with:
@@ -273,6 +307,24 @@ stored in `deps/` and is not a submodule.
 
 Policy: local development is containerized only. Do not install build toolchains on host
 machines.
+
+## Building on macOS (Apple silicon)
+
+What ECX Signer's first builds needed on an Apple-silicon Mac:
+
+- **Docker Desktop**, running. The base image is published for `linux/amd64` only; the Makefile
+  asks for that platform (`DOCKER_PLATFORM`), and Docker Desktop runs it under Rosetta. A first
+  build takes roughly 45 minutes, later ones a few minutes.
+- **Python 3.10+** for the host-side staging step (macOS's built-in Python is too old).
+- Point the stager at the submodules, then build and package:
+
+```bash
+export SS_APP_DIR="$PWD/deps/seedsigner" SS_EMBIT_DIR="$PWD/deps/embit"
+make docker-build-all BOARD=WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43
+make dist BOARD=WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43
+```
+
+Paths containing spaces are fine.
 
 ## Local build (Docker only, GHCR base image)
 

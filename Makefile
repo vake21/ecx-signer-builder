@@ -73,6 +73,9 @@ dist:
 	cp build/$(BUILD_NAME)/micropython.bin $(DIST_DIR)/
 	cp build/$(BUILD_NAME)/bootloader/bootloader.bin $(DIST_DIR)/bootloader/
 	cp build/$(BUILD_NAME)/partition_table/partition-table.bin $(DIST_DIR)/partition_table/
+	@# Licence notices travel with the binaries (see THIRD-PARTY-NOTICES.md).
+	cp THIRD-PARTY-NOTICES.md $(DIST_DIR)/
+	cp -R licenses $(DIST_DIR)/licenses
 	@# Bake the frozen-app launcher (/main.py) + language packs (/lang-packs/<locale>/...)
 	@# into a littlefs2 image for the auto-vfs partition so a fresh flash of this dist boots
 	@# the app, fully localized, with no microSD. Geometry is derived from the built
