@@ -110,16 +110,32 @@ Done:
 - [x] Installed on the Mac: `gh`, esptool 5.7, CMake, librsvg; Python 3.12
   venv at `~/Desktop/ECX Signer/.venv`; Docker Desktop.
 
-To do:
-1. **When the board arrives:** find its port (`python -m serial.tools.list_ports 1a86:55d3`),
-   check the chip revision (`esptool -p <port> chip-id`; v1.x needs a `BOARD_VARIANT=PRE_REV3`
-   rebuild), flash `dist/WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43/`, and test with a throwaway seed.
-2. **Upstream PRs:** watch the four above and react to Keith's answer on the licence.
-3. **Version:** tag ECX Signer releases (e.g. `v0.1.0`) in the app repo. The firmware takes its
-   version from the app's git tags (`tools/_version_bake.py`), so today it shows "ecx".
-4. **CI:** retarget `.github/` workflows to publish from the vake21 forks.
-5. **Other languages:** the translation catalogs still say "Bitcoin"/"btc" (English is done;
-   firmware is English-only for now).
+To do (agreed 2026-12-03):
+1. **When the board arrives:**
+   1. Plug it in and find its port: `python -m serial.tools.list_ports 1a86:55d3`.
+   2. Check the chip revision: `esptool -p <port> chip-id`. v3.x uses the existing
+      `dist/WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43/`; v1.x needs a
+      `BOARD_VARIANT=PRE_REV3` rebuild first.
+   3. Flash: `cd dist/<BOARD> && esptool --chip esp32p4 -p <port> write-flash @flash_args`.
+   4. Test with a throwaway seed (screen, touch, camera, QR scanning, signing); fix what breaks.
+   5. Only then tag `v0.1.0` in the app repo, rebuild and reflash. The firmware takes its
+      version from the app's git tags (`tools/_version_bake.py`), so today it shows "ecx".
+2. **Optional before the board: Gorilla Wallet deposit test** (never broadcast; ask before any
+   real-coin test). https://github.com/agustinkassis/gorilla-wallet is the only wallet found
+   (2026-12-03) that builds drivechain deposits and looks able to use an external signer
+   (PSBT as animated QR). Read from its source, not run.
+   - Add the account xpub as watch-only **with the master fingerprint**, build a deposit PSBT,
+     and run it through the app's parser and signing code on the Mac.
+   - Its README says watch-only sends are disabled; its UI code says otherwise. Confirm on
+     the release (v0.3.0).
+   - Don't use Tally (slot 131): eCash's docs say "specification only, no software. Do not
+     deposit." The signer doesn't warn about this.
+3. **Upstream PRs:** watch the four above (all open, no comments on 2026-12-03) and react to
+   Keith's answer on the licence.
+4. **CI (deferred):** retarget `.github/` workflows to the vake21 forks once the licence PRs
+   are settled and public releases are wanted. No runs on the forks so far.
+5. **Other languages (not urgent):** the translation catalogs still say "Bitcoin"/"btc"
+   (English is done; firmware is English-only for now).
 
 ## Testing without hardware
 
