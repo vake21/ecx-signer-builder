@@ -45,18 +45,10 @@ the author.
 | Font Awesome Free 6 (some button icons) | Font Awesome Free 6 by @fontawesome — https://fontawesome.com | Icons: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); font: SIL OFL 1.1 ([fontawesome.com/license/free](https://fontawesome.com/license/free)). Used unmodified, as a subset of glyphs. | [OFL-1.1.txt](licenses/OFL-1.1.txt) |
 | SeedSigner icon font | © 2021 SeedSigner | MIT | [SeedSigner-MIT.txt](licenses/SeedSigner-MIT.txt) |
 
-## The eCash logo
+## The ECX Signer logo
 
-The eCash coin logo used in the ECX Signer wordmark, the loading screen and
-beside amounts is taken from `ecash-logo.svg` in
-[ecash-com/ecash-wallet-mobile](https://github.com/ecash-com/ecash-wallet-mobile)
-(commit `7465d94`), which is licensed **GPL-2.0**. The unmodified source file is
-included here as [`licenses/ecash-logo.svg`](licenses/ecash-logo.svg) with the
-licence text in [`licenses/eCash-logo-GPL-2.0.txt`](licenses/eCash-logo-GPL-2.0.txt).
-ECX Signer's versions of it are renderings of that file: rasterised, scaled,
-and (for the wordmark) placed beside the text "ECX Signer" set in Open Sans.
-They can be regenerated from the SVG with `scripts/png_to_lvgl.py` in
-ecx-signer-lvgl-screens.
-
-The eCash name and logo identify the eCash (ECX) network; their use here is to
-show which network ECX Signer works with, not to suggest endorsement.
+The logo (a milled gold coin holding a key whose bow is a lowercase "e") is original artwork
+drawn for ECX Signer. It is not derived from the eCash or SeedSigner logos; it borrows only
+general ideas — a coin, eCash's gold colour (`#E8A84A`), a key, the letter "e". Its source is
+`components/seedsigner/images/src/ecx-signer-logo.svg` in
+[ecx-signer-lvgl-screens](https://github.com/vake21/ecx-signer-lvgl-screens).

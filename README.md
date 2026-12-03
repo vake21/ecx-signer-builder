@@ -6,7 +6,7 @@ transactions go in and out by QR code, and the device never connects to a networ
 
 It signs ECX transactions only. ECX keeps Bitcoin's key, address and transaction formats, so it
 uses the same seeds, `bc1…` addresses and PSBTs; on top of that it shows drivechain deposits
-("Deposit to Thunder") and carries ECX naming and the eCash logo throughout.
+("Deposit to Thunder") and carries ECX naming and its own logo throughout.
 
 This repository builds the firmware. The other ECX Signer repositories:
 
@@ -35,7 +35,7 @@ firmware image. Note that the upstream builder, screens and board-support reposi
 no published licence; see the notices file for what that means.
 
 ECX Signer is independent and **not affiliated with or endorsed by** SeedSigner, Keith Mukai,
-or eCash.com. The eCash logo is used, under its GPL-2.0 licence, to identify the network.
+or eCash.com. Its logo is original artwork, not derived from the eCash or SeedSigner logos.
 
 ---
 

@@ -64,7 +64,8 @@ Checked against the ECX node source (ecash-com/bitcoin, tag
 
 ## Decisions (from the user, 2026-12-02)
 
-- **Name:** ECX Signer. All branding uses the official eCash logo.
+- **Name:** ECX Signer. Its own logo (chosen 2026-12-02): a milled gold coin holding a key
+  whose bow is a lowercase "e". Original artwork, replacing the GPL-2.0 eCash logo used at first.
 - **ECX only.** It is not for Bitcoin. Networks are ECX Mainnet / Testnet /
   Regtest.
 - **No replay-protection checks.** Splitting coins before using the device is
@@ -76,9 +77,8 @@ Checked against the ECX node source (ecash-com/bitcoin, tag
 
 Done:
 - [x] Rebranded the screens (`deps/seedsigner-lvgl-screens`, branch `ecx`):
-  - ECX Signer wordmark on the splash and screensaver.
-  - The eCash logo in the loading spinner.
-  - The eCash coin, network-tinted, beside every amount.
+  - ECX Signer logo and wordmark on the splash, screensaver and loading spinner.
+  - The logo, network-tinted, beside every amount.
   - eCash-gold accent `#E8A84A`.
   - Checked with the screenshot generator.
 - [x] Made the app ECX-only (`deps/seedsigner`, branch `ecx`):
@@ -98,6 +98,9 @@ Done:
   `dist/WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43/` (English only). Build with:
   `SS_APP_DIR=$PWD/deps/seedsigner SS_EMBIT_DIR=$PWD/deps/embit make docker-build-all BOARD=WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43 && make dist BOARD=...`
   (use the `.venv` python). Flash: `cd dist/<BOARD> && esptool --chip esp32p4 write_flash @flash_args`.
+- [x] Licences: THIRD-PARTY-NOTICES.md + licenses/ (copied into dist/ by `make dist`).
+  Keith's builder, screens and esp-board-common have no licence; a request is drafted at
+  `~/Desktop/ECX Signer/licence-request-to-keith-mukai.md` (not sent).
 - [x] Installed on the Mac: `gh`, esptool 5.7, CMake, librsvg; Python 3.12
   venv at `~/Desktop/ECX Signer/.venv`; Docker Desktop.
 
