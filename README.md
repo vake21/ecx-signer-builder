@@ -35,7 +35,8 @@ firmware image. Note that the upstream builder, screens and board-support reposi
 no published licence; see the notices file for what that means.
 
 ECX Signer is independent and **not affiliated with or endorsed by** SeedSigner, Keith Mukai,
-or eCash.com. Its logo is original artwork, not derived from the eCash or SeedSigner logos.
+or eCash.com. Its logo is original artwork, not derived from the eCash or SeedSigner logos, and
+is © the ECX Signer project, all rights reserved (it is not covered by the code's licences).
 
 ---
 

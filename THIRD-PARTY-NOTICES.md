@@ -52,3 +52,8 @@ drawn for ECX Signer. It is not derived from the eCash or SeedSigner logos; it b
 general ideas — a coin, eCash's gold colour (`#E8A84A`), a key, the letter "e". Its source is
 `components/seedsigner/images/src/ecx-signer-logo.svg` in
 [ecx-signer-lvgl-screens](https://github.com/vake21/ecx-signer-lvgl-screens).
+
+**© 2026 the ECX Signer project (github.com/vake21). All rights reserved.** The logo and the
+ECX Signer wordmark are not covered by any of the open-source licences above and may not be
+reused without permission. They identify ECX Signer; please don't use them for other projects or
+for modified firmware distributed as if it were ECX Signer.
