@@ -98,28 +98,32 @@ Done:
   `dist/WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43/` (English only). Build with:
   `SS_APP_DIR=$PWD/deps/seedsigner SS_EMBIT_DIR=$PWD/deps/embit make docker-build-all BOARD=WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43 && make dist BOARD=...`
   (use the `.venv` python). Flash: `cd dist/<BOARD> && esptool --chip esp32p4 write_flash @flash_args`.
-- [x] Licences: THIRD-PARTY-NOTICES.md + licenses/ (copied into dist/ by `make dist`).
-  Keith's builder, screens and esp-board-common have no licence; a request is drafted at
-  `~/Desktop/ECX Signer/licence-request-to-keith-mukai.md` (not sent).
+- [x] Licences: THIRD-PARTY-NOTICES.md + licenses/ (copied into dist/ by `make dist`). READMEs
+  and GitHub descriptions rewritten for ECX Signer, crediting SeedSigner and Keith Mukai.
+- [x] Signing verified end to end: on an ECX regtest node (found and fixed the PSBT v2 bug in
+  `trim()`), then on ECX mainnet with 0.01 ECX (confirmed in block 986,703).
+- [x] Upstream pull requests from vake21 (open as of 2026-12-02):
+  - SeedSigner/seedsigner#1103: the `trim()` PSBT-version fix (the bug is in SeedSigner too).
+  - kdmukai/seedsigner-micropython-builder#73, kdmukai/seedsigner-lvgl-screens#98,
+    kdmukai/esp-board-common#24: each adds an MIT `LICENSE` (his own esp-secp256k1 text).
+    If merged, update the notices; if declined, make the forks of his code private.
 - [x] Installed on the Mac: `gh`, esptool 5.7, CMake, librsvg; Python 3.12
   venv at `~/Desktop/ECX Signer/.venv`; Docker Desktop.
 
 To do:
-1. **Me:** retarget CI to publish from your forks.
-4. **Remaining text:** the README and docs, the l10n catalogs (other languages
-   still say "Bitcoin"/"btc"; English is fine), and "Bitcoin Signed Message"
-   (a protocol constant, so it stays; label the screen "Sign message").
-5. **Version:** tag ECX Signer releases (e.g. `v0.1.0`) in the app repo. The
-   firmware takes its version from the app's git tags (`tools/_version_bake.py`),
-   so today it shows SeedSigner's v0.8.7.
-6. **PSBT v2 end to end:** sign a PSBT from the ECX node; Bitcoin Core's
-   `psbt_version` option is the fallback to v0.
-7. **Build:** `make docker-build-all BOARD=WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43`,
-   flash with `esptool`, and run the test flow from the README.
+1. **When the board arrives:** find its port (`python -m serial.tools.list_ports 1a86:55d3`),
+   check the chip revision (`esptool -p <port> chip-id`; v1.x needs a `BOARD_VARIANT=PRE_REV3`
+   rebuild), flash `dist/WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43/`, and test with a throwaway seed.
+2. **Upstream PRs:** watch the four above and react to Keith's answer on the licence.
+3. **Version:** tag ECX Signer releases (e.g. `v0.1.0`) in the app repo. The firmware takes its
+   version from the app's git tags (`tools/_version_bake.py`), so today it shows "ecx".
+4. **CI:** retarget `.github/` workflows to publish from the vake21 forks.
+5. **Other languages:** the translation catalogs still say "Bitcoin"/"btc" (English is done;
+   firmware is English-only for now).
 
 ## Testing without hardware
 
-The app's logic (PSBT parsing, the replay check, drivechain outputs) is plain
+The app's logic (PSBT parsing, drivechain outputs) is plain
 Python and can be tested on the Mac with the app's test suite and embit, before
 any board exists. The firmware build needs Docker; the device needs the board.
 
