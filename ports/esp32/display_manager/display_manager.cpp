@@ -117,6 +117,10 @@ static void sd_power_on(void)
     } else {
         ESP_LOGI(TAG, "SD card VDD powered via on-chip LDO ch4 @3.3V");
     }
+    // With the slot empty, the app's hotplug check (sd_poll, once a second) has the
+    // SD driver log "sdmmc_init_ocr: send_op_cond (1) returned 0x107" on every probe.
+    // The app already treats a missing card as normal, so silence that driver's log.
+    esp_log_level_set("sdmmc_common", ESP_LOG_NONE);
 }
 #else
 static void sd_power_on(void) {}
