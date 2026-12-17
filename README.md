@@ -103,11 +103,27 @@ On Windows, type `py -m esptool` wherever these steps say `esptool`, and `py` wh
 
 ### 2. Download the firmware
 
-ECX Signer has no published release yet. Until it does, build the firmware yourself (see
-[Building on macOS](#building-on-macos-apple-silicon) below); `make dist` puts the flashable
-files in `dist/<BOARD>/`. Releases will appear on the
-[Releases page](https://github.com/vake21/ecx-signer-builder/releases). Builds are for ESP32-P4
-chip revision v3.x, which is what current boards have; step 4 confirms yours.
+From the [Releases page](https://github.com/vake21/ecx-signer-builder/releases), download the
+zip for your board (e.g. `ecx-signer-0.1.1-WAVESHARE_ESP32_P4_WIFI6_TOUCH_LCD_43.zip`), plus
+`SHA256SUMS` and `SHA256SUMS.asc`. Builds are for ESP32-P4 chip revision v3.x, which is what
+current boards have; step 4 confirms yours.
+
+**Check the download before flashing it.** Releases are signed with this key
+([release-key.asc](release-key.asc)):
+
+```
+18DC FBE8 E248 B2BE CA80  8A00 0E66 5934 BE29 0047
+```
+
+```bash
+gpg --import release-key.asc                  # once
+gpg --verify SHA256SUMS.asc SHA256SUMS         # must say "Good signature" from that fingerprint
+shasum -a 256 --check --ignore-missing SHA256SUMS   # must say OK for the zip
+```
+
+Then unzip it. To build the firmware yourself instead, see
+[Building on macOS](#building-on-macos-apple-silicon) below; `make dist` puts the flashable files
+in `dist/<BOARD>/`.
 
 ### 3. Find your board's serial port
 
